@@ -66,6 +66,7 @@ export class GuardrailChain {
       correlationId: options?.correlationId,
       userId: options?.userId,
       sessionId: options?.sessionId,
+      metadata: options?.metadata,
     });
 
     span.setAttribute('correlation_id', context.correlationId);
@@ -155,6 +156,7 @@ export class GuardrailChain {
       correlationId: options?.correlationId,
       userId: options?.userId,
       sessionId: options?.sessionId,
+      metadata: options?.metadata,
     });
 
     const result = await this.executeInputGuardrails(input, context);
@@ -268,9 +270,10 @@ export class GuardrailChain {
     const startTime = Date.now();
 
     for (const guardrail of guardrails) {
-      const estimatedCost = this.getGuardrailConfig(guardrail).estimatedCostMs ?? 50;
+      const guardrailConfig = this.getGuardrailConfig(guardrail);
+      const estimatedCost = guardrailConfig.estimatedCostMs ?? 50;
 
-      if (!budgetManager.canExecute(estimatedCost)) {
+      if (!guardrailConfig.essential && !budgetManager.canExecute(estimatedCost)) {
         results.push({
           passed: true,
           metadata: { duration: 0, skipped: true, reason: 'budget_exceeded' },
@@ -300,7 +303,7 @@ export class GuardrailChain {
         };
       }
 
-      const grDuration = result.metadata?.duration ?? Date.now() - grStart;
+      const grDuration = Math.max(result.metadata?.duration ?? 0, Date.now() - grStart);
       results.push(result);
       budgetManager.recordExecution(grDuration);
 

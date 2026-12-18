@@ -144,10 +144,18 @@ import { setLogger } from '@reaatech/guardrail-chain-observability';
 const pinoLogger = pino({ level: 'info' });
 
 setLogger({
-  debug(data, message) { pinoLogger.debug(data, message); },
-  info(data, message)  { pinoLogger.info(data, message); },
-  warn(data, message)  { pinoLogger.warn(data, message); },
-  error(data, message) { pinoLogger.error(data, message); },
+  debug(data, message) {
+    pinoLogger.debug(data, message);
+  },
+  info(data, message) {
+    pinoLogger.info(data, message);
+  },
+  warn(data, message) {
+    pinoLogger.warn(data, message);
+  },
+  error(data, message) {
+    pinoLogger.error(data, message);
+  },
 });
 ```
 
@@ -170,7 +178,10 @@ setMetrics({
   },
   histogram(name, value, labels) {
     if (!histograms.has(name)) {
-      histograms.set(name, new Histogram({ name, help: name, labelNames: Object.keys(labels ?? {}) }));
+      histograms.set(
+        name,
+        new Histogram({ name, help: name, labelNames: Object.keys(labels ?? {}) }),
+      );
     }
     histograms.get(name)!.observe(labels ?? {}, value);
   },
@@ -197,8 +208,12 @@ setTracer({
     const span = otelTracer.startSpan(name, undefined, ctx);
     return {
       id: span.spanContext().spanId,
-      setAttribute(key, value) { span.setAttribute(key, value as any); },
-      end() { span.end(); },
+      setAttribute(key, value) {
+        span.setAttribute(key, value as any);
+      },
+      end() {
+        span.end();
+      },
     };
   },
 });

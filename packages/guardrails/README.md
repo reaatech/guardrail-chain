@@ -56,40 +56,40 @@ console.log(result.output); // email redacted
 
 Input guardrails run before the LLM call, validating or transforming user input.
 
-| Guardrail | ID | Description |
-|-----------|----|-------------|
-| `PIIRedaction` | `pii-redaction` | Detects and redacts PII — emails, phone numbers, SSNs, and credit card numbers. Uses regex patterns with a Luhn algorithm check for credit cards. Supports `mask` and `remove` redaction strategies. |
-| `PromptInjection` | `prompt-injection` | Detects jailbreak and instruction-injection patterns including "ignore previous instructions", "DAN" mode, and role-reversal attempts. Returns a confidence score. |
-| `TopicBoundary` | `topic-boundary` | Enforces topic constraints with configurable allowlist and blocklist of keywords. Blocks input containing blocked topics; optionally requires at least one allowed topic match. |
-| `CostPrecheck` | `cost-precheck` | Estimates token count using a heuristic (~4 characters per token) and validates against a configurable budget before the LLM call. Supports character and token limits. |
-| `RateLimiter` | `rate-limiter` | Sliding-window rate limiter keyed by `userId` or `sessionId`. Configurable window size, max requests per window, and cleanup interval. |
-| `LanguageDetector` | `language-detector` | Simple keyword-fingerprint language detection supporting English, Spanish, French, German, Chinese, and Japanese. Configurable confidence threshold. |
-| `ContentModeration` | `content-moderation` | Custom rule-based regex content moderation. Define your own patterns and categories. Ships with sensible defaults for common moderation scenarios. |
-| `MemoryLimit` | `memory-limit` | Checks process heap memory against a configurable limit (default: 512 MB). Fails when heap usage exceeds the threshold, preventing OOM during chain execution. |
+| Guardrail           | ID                   | Description                                                                                                                                                                                          |
+| ------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PIIRedaction`      | `pii-redaction`      | Detects and redacts PII — emails, phone numbers, SSNs, and credit card numbers. Uses regex patterns with a Luhn algorithm check for credit cards. Supports `mask` and `remove` redaction strategies. |
+| `PromptInjection`   | `prompt-injection`   | Detects jailbreak and instruction-injection patterns including "ignore previous instructions", "DAN" mode, and role-reversal attempts. Returns a confidence score.                                   |
+| `TopicBoundary`     | `topic-boundary`     | Enforces topic constraints with configurable allowlist and blocklist of keywords. Blocks input containing blocked topics; optionally requires at least one allowed topic match.                      |
+| `CostPrecheck`      | `cost-precheck`      | Estimates token count using a heuristic (~4 characters per token) and validates against a configurable budget before the LLM call. Supports character and token limits.                              |
+| `RateLimiter`       | `rate-limiter`       | Sliding-window rate limiter keyed by `userId` or `sessionId`. Configurable window size, max requests per window, and cleanup interval.                                                               |
+| `LanguageDetector`  | `language-detector`  | Simple keyword-fingerprint language detection supporting English, Spanish, French, German, Chinese, and Japanese. Configurable confidence threshold.                                                 |
+| `ContentModeration` | `content-moderation` | Custom rule-based regex content moderation. Define your own patterns and categories. Ships with sensible defaults for common moderation scenarios.                                                   |
+| `MemoryLimit`       | `memory-limit`       | Checks process heap memory against a configurable limit (default: 512 MB). Fails when heap usage exceeds the threshold, preventing OOM during chain execution.                                       |
 
 ### Output Guardrails
 
 Output guardrails run after the LLM call (or after input guardrails if no LLM is involved), validating or transforming the output.
 
-| Guardrail | ID | Description |
-|-----------|----|-------------|
-| `PIIScan` | `pii-scan` | Scans LLM outputs for PII using the same detection logic as `PIIRedaction`. Returns detection results and optionally redacts found PII. |
+| Guardrail            | ID                    | Description                                                                                                                                                                 |
+| -------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PIIScan`            | `pii-scan`            | Scans LLM outputs for PII using the same detection logic as `PIIRedaction`. Returns detection results and optionally redacts found PII.                                     |
 | `HallucinationCheck` | `hallucination-check` | Heuristic check for speculative language patterns — "I think", "probably", "might be", "not sure", etc. Supports an optional external verifier for API-based fact-checking. |
-| `ToxicityFilter` | `toxicity-filter` | Regex-based toxicity detection covering insults, violence, hate speech, and profanity. Configurable threshold per category. |
-| `SentimentAnalysis` | `sentiment-analysis` | Simple positive/negative word-count sentiment scoring. Configurable threshold with optional pass/fail on negative sentiment. |
+| `ToxicityFilter`     | `toxicity-filter`     | Regex-based toxicity detection covering insults, violence, hate speech, and profanity. Configurable threshold per category.                                                 |
+| `SentimentAnalysis`  | `sentiment-analysis`  | Simple positive/negative word-count sentiment scoring. Configurable threshold with optional pass/fail on negative sentiment.                                                |
 
 ### Wrappers
 
-| Class | Description |
-|-------|-------------|
+| Class             | Description                                                                                                                                                                                                                             |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CachedGuardrail` | Wraps any guardrail with an LRU cache. Caches results by hashed input + config fingerprint, with configurable TTL and max size. Eliminates redundant guardrail evaluations when the same input passes through the chain multiple times. |
 
 #### `CachedGuardrail` Configuration
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `ttlMs` | `number` | `3600000` | Cache TTL in milliseconds (default: 1 hour). |
-| `maxSize` | `number` | `1000` | Maximum number of cached entries. |
+| Option              | Type     | Default     | Description                                                                                                                                   |
+| ------------------- | -------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ttlMs`             | `number` | `3600000`   | Cache TTL in milliseconds (default: 1 hour).                                                                                                  |
+| `maxSize`           | `number` | `1000`      | Maximum number of cached entries.                                                                                                             |
 | `configFingerprint` | `string` | `'default'` | Stable fingerprint to differentiate multiple `CachedGuardrail` instances wrapping the same underlying guardrail with different configuration. |
 
 ## Usage Patterns

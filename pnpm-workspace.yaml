@@ -1,4 +1,43 @@
 packages:
-  - 'packages/*'
-  - 'examples/*'
-allowBuild: '@biomejs/biome esbuild'
+  - "packages/*"
+  - "examples/*"
+
+strictPeerDependencies: true
+
+overrides:
+  vite@>=8.0.0 <8.1.7: ^8.4.4
+
+allowBuilds:
+  "@biomejs/biome": true
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - "@turbo/darwin-64@2.11.17"
+  - "@turbo/darwin-arm64@2.11.17"
+  - "@turbo/linux-64@2.11.17"
+  - "@turbo/linux-arm64@2.11.17"
+  - "@turbo/windows-64@2.11.17"
+  - "@turbo/windows-arm64@2.11.17"
+  - "@typescript/typescript-aix-ppc64@7.1.2"
+  - "@typescript/typescript-android-arm64@7.1.2"
+  - "@typescript/typescript-darwin-arm64@7.1.2"
+  - "@typescript/typescript-darwin-x64@7.1.2"
+  - "@typescript/typescript-freebsd-arm64@7.1.2"
+  - "@typescript/typescript-freebsd-x64@7.1.2"
+  - "@typescript/typescript-linux-arm64@7.1.2"
+  - "@typescript/typescript-linux-arm@7.1.2"
+  - "@typescript/typescript-linux-loong64@7.1.2"
+  - "@typescript/typescript-linux-mips64el@7.1.2"
+  - "@typescript/typescript-linux-ppc64@7.1.2"
+  - "@typescript/typescript-linux-riscv64@7.1.2"
+  - "@typescript/typescript-linux-s390x@7.1.2"
+  - "@typescript/typescript-linux-x64@7.1.2"
+  - "@typescript/typescript-netbsd-arm64@7.1.2"
+  - "@typescript/typescript-netbsd-x64@7.1.2"
+  - "@typescript/typescript-openbsd-arm64@7.1.2"
+  - "@typescript/typescript-openbsd-x64@7.1.2"
+  - "@typescript/typescript-sunos-x64@7.1.2"
+  - "@typescript/typescript-win32-arm64@7.1.2"
+  - "@typescript/typescript-win32-x64@7.1.2"
+  - turbo@2.11.17
+  - typescript@7.1.2

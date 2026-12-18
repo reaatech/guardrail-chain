@@ -110,27 +110,27 @@ if (result.success) {
 
 #### Return Type
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `success` | `boolean` | Whether validation passed. |
-| `config` | `LoadedConfig \| undefined` | The validated config if `success` is `true`. |
-| `error` | `z.ZodError \| undefined` | The validation error if `success` is `false`. |
+| Property  | Type                        | Description                                   |
+| --------- | --------------------------- | --------------------------------------------- |
+| `success` | `boolean`                   | Whether validation passed.                    |
+| `config`  | `LoadedConfig \| undefined` | The validated config if `success` is `true`.  |
+| `error`   | `z.ZodError \| undefined`   | The validation error if `success` is `false`. |
 
 ### `LoadConfigOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `filePath` | `string \| undefined` | — | Path to config file (`.json`, `.yaml`, or `.yml`). |
-| `useEnv` | `boolean \| undefined` | `true` | Whether to merge with environment variables. |
-| `envPrefix` | `string \| undefined` | `'GUARDRAIL_CHAIN'` | Prefix for environment variable lookups. |
+| Property    | Type                   | Default             | Description                                        |
+| ----------- | ---------------------- | ------------------- | -------------------------------------------------- |
+| `filePath`  | `string \| undefined`  | —                   | Path to config file (`.json`, `.yaml`, or `.yml`). |
+| `useEnv`    | `boolean \| undefined` | `true`              | Whether to merge with environment variables.       |
+| `envPrefix` | `string \| undefined`  | `'GUARDRAIL_CHAIN'` | Prefix for environment variable lookups.           |
 
 ### `LoadedConfig`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `budget` | `BudgetConfig` | Yes | Budget constraints — `maxLatencyMs`, `maxTokens`, `skipSlowGuardrailsUnderPressure`. |
-| `guardrails` | `GuardrailConfig[]` | No | Per-guardrail configuration overrides. |
-| `observability` | `ObservabilityConfig` | No | Toggles for observability subsystems. |
+| Property        | Type                  | Required | Description                                                                          |
+| --------------- | --------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `budget`        | `BudgetConfig`        | Yes      | Budget constraints — `maxLatencyMs`, `maxTokens`, `skipSlowGuardrailsUnderPressure`. |
+| `guardrails`    | `GuardrailConfig[]`   | No       | Per-guardrail configuration overrides.                                               |
+| `observability` | `ObservabilityConfig` | No       | Toggles for observability subsystems.                                                |
 
 ## Usage Patterns
 

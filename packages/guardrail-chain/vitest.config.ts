@@ -1,13 +1,12 @@
-import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
     alias: {
-      '@reaatech/guardrail-chain-observability': path.resolve(
-        __dirname,
+      '@reaatech/guardrail-chain-observability': new URL(
         '../observability/src/index.ts',
-      ),
+        import.meta.url,
+      ).pathname,
     },
   },
   test: {

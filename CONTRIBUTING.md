@@ -50,8 +50,8 @@ Examples of unacceptable behavior:
 
 ### Prerequisites
 
-- Node.js >= 18.0.0
-- pnpm >= 8.0.0
+- Node.js >= 22.18.0
+- pnpm >= 12.29.0
 - Git
 
 ### Installation
