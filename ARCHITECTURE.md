@@ -125,11 +125,11 @@ interface Guardrail<TInput = unknown, TOutput = unknown> {
 
 **Key fields:**
 
-| Field | Purpose |
-|-------|---------|
-| `priority` | Lower = earlier execution. Used for budget-aware scheduling. Default: `50`. |
-| `estimatedCostMs` | Rough latency estimate. BudgetManager uses this to decide whether to skip. Default: `50`. |
-| `essential` | If `true`, the guardrail always runs even when the budget is exceeded. Default: `false`. |
+| Field                | Purpose                                                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `priority`           | Lower = earlier execution. Used for budget-aware scheduling. Default: `50`.                                 |
+| `estimatedCostMs`    | Rough latency estimate. BudgetManager uses this to decide whether to skip. Default: `50`.                   |
+| `essential`          | If `true`, the guardrail always runs even when the budget is exceeded. Default: `false`.                    |
 | `shortCircuitOnFail` | If `true` (default), a failed guardrail halts the phase immediately. Set `false` to continue past failures. |
 
 ### 2. GuardrailResult
@@ -242,7 +242,11 @@ import { GuardrailChain, ChainBuilder, BudgetManager } from '@reaatech/guardrail
 import type { Guardrail, ChainContext } from '@reaatech/guardrail-chain';
 
 // Built-in guardrails
-import { PIIRedaction, PromptInjection, ToxicityFilter } from '@reaatech/guardrail-chain-guardrails';
+import {
+  PIIRedaction,
+  PromptInjection,
+  ToxicityFilter,
+} from '@reaatech/guardrail-chain-guardrails';
 
 // Observability
 import { setLogger, ConsoleLogger } from '@reaatech/guardrail-chain-observability';
@@ -259,30 +263,30 @@ All guardrails live in `packages/guardrails/src/` and use **regex-based** detect
 
 ### Input Guardrails (8)
 
-| Guardrail | ID | Detection Method |
-|-----------|----|-----------------|
-| `PIIRedaction` | `pii-redaction` | Regex patterns for emails, phones, SSNs, credit cards + Luhn algorithm check |
-| `PromptInjection` | `prompt-injection` | Regex patterns for jailbreak prompts, "ignore previous instructions", role-reversal |
-| `TopicBoundary` | `topic-boundary` | Keyword allowlist/blocklist matching against topic domains |
-| `CostPrecheck` | `cost-precheck` | Heuristic token estimation (~4 chars per token) and budget validation |
-| `RateLimiter` | `rate-limiter` | Sliding-window counter keyed by userId/sessionId |
-| `LanguageDetector` | `language-detector` | Keyword fingerprint matching for en/es/fr/de/zh/ja |
-| `ContentModeration` | `content-moderation` | Configurable regex rule engine with category tagging |
-| `MemoryLimit` | `memory-limit` | `process.memoryUsage().heapUsed` check against configured limit |
+| Guardrail           | ID                   | Detection Method                                                                    |
+| ------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `PIIRedaction`      | `pii-redaction`      | Regex patterns for emails, phones, SSNs, credit cards + Luhn algorithm check        |
+| `PromptInjection`   | `prompt-injection`   | Regex patterns for jailbreak prompts, "ignore previous instructions", role-reversal |
+| `TopicBoundary`     | `topic-boundary`     | Keyword allowlist/blocklist matching against topic domains                          |
+| `CostPrecheck`      | `cost-precheck`      | Heuristic token estimation (~4 chars per token) and budget validation               |
+| `RateLimiter`       | `rate-limiter`       | Sliding-window counter keyed by userId/sessionId                                    |
+| `LanguageDetector`  | `language-detector`  | Keyword fingerprint matching for en/es/fr/de/zh/ja                                  |
+| `ContentModeration` | `content-moderation` | Configurable regex rule engine with category tagging                                |
+| `MemoryLimit`       | `memory-limit`       | `process.memoryUsage().heapUsed` check against configured limit                     |
 
 ### Output Guardrails (4)
 
-| Guardrail | ID | Detection Method |
-|-----------|----|-----------------|
-| `PIIScan` | `pii-scan` | Same regex logic as `PIIRedaction`, applied to LLM outputs |
+| Guardrail            | ID                    | Detection Method                                                                                                        |
+| -------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `PIIScan`            | `pii-scan`            | Same regex logic as `PIIRedaction`, applied to LLM outputs                                                              |
 | `HallucinationCheck` | `hallucination-check` | Heuristic pattern matching for speculative language ("I think", "probably", etc.) + optional external verifier callback |
-| `ToxicityFilter` | `toxicity-filter` | Regex patterns for insults, violence, hate speech, profanity per category |
-| `SentimentAnalysis` | `sentiment-analysis` | Positive/negative word-count scoring with configurable threshold |
+| `ToxicityFilter`     | `toxicity-filter`     | Regex patterns for insults, violence, hate speech, profanity per category                                               |
+| `SentimentAnalysis`  | `sentiment-analysis`  | Positive/negative word-count scoring with configurable threshold                                                        |
 
 ### Wrappers (1)
 
-| Wrapper | Purpose |
-|---------|---------|
+| Wrapper           | Purpose                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------- |
 | `CachedGuardrail` | Wraps any guardrail with an LRU cache (TTL-based, keyed by input hash + config fingerprint) |
 
 ## Execution Flow
@@ -315,6 +319,7 @@ All guardrails live in `packages/guardrails/src/` and use **regex-based** detect
 2. **Non-essential guardrails** are skipped when `estimatedCostMs > remainingLatency`
 3. Guardrails sort by **priority** (lower = earlier), then **estimated cost** (cheaper first)
 4. Runtime budget is rechecked — estimates may be wrong, the `canExecute()` check prevents overrun
+5. Elapsed wall-clock latency contributes to the next phase even if guardrail metadata understates duration
 
 ## Observability
 
@@ -337,6 +342,7 @@ setMetrics(myPrometheusCollector);
 ```
 
 Built-in metrics:
+
 - `guardrail.executed` (counter, labels: `guardrail_id`, `result`)
 - `guardrail.duration` (histogram, labels: `guardrail_id`, `guardrail_type`)
 - `guardrail.skipped` (counter, labels: `guardrail_id`, `reason`)
@@ -356,12 +362,12 @@ Each chain execution creates an `execute_chain` span with `correlation_id` attri
 
 ### Error Classes
 
-| Class | Code | Recoverable | When |
-|-------|------|-------------|------|
-| `GuardrailError` | — | varies | Base class — carries `type`, `guardrailId`, and `recoverable` flag |
-| `TimeoutError` | `TIMEOUT` | yes | Guardrail exceeded its timeout |
-| `BudgetExceededError` | `BUDGET_EXCEEDED` | yes | Latency or token budget exceeded |
-| `ValidationError` | `VALIDATION_FAILED` | no | Configuration or input validation failed |
+| Class                 | Code                | Recoverable | When                                                               |
+| --------------------- | ------------------- | ----------- | ------------------------------------------------------------------ |
+| `GuardrailError`      | —                   | varies      | Base class — carries `type`, `guardrailId`, and `recoverable` flag |
+| `TimeoutError`        | `TIMEOUT`           | yes         | Guardrail exceeded its timeout                                     |
+| `BudgetExceededError` | `BUDGET_EXCEEDED`   | yes         | Latency or token budget exceeded                                   |
+| `ValidationError`     | `VALIDATION_FAILED` | no          | Configuration or input validation failed                           |
 
 ### Recovery Strategies
 
@@ -374,11 +380,11 @@ Each chain execution creates an `execute_chain` span with `correlation_id` attri
 
 Located in `packages/guardrail-chain/src/`. These are opt-in; the chain does not apply them automatically.
 
-| Utility | Purpose |
-|---------|---------|
+| Utility          | Purpose                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
 | `CircuitBreaker` | CLOSED/OPEN/HALF_OPEN state machine — prevents cascading failures for external-service guardrails |
-| `LRUCache<K, V>` | TTL-aware LRU cache — configurable max size and expiry |
-| `withRetry<T>()` | Execute async function with exponential backoff, jitter, and configurable retry predicate |
+| `LRUCache<K, V>` | TTL-aware LRU cache — configurable max size and expiry                                            |
+| `withRetry<T>()` | Execute async function with exponential backoff, jitter, and configurable retry predicate         |
 
 ## Testing Strategy
 
@@ -411,17 +417,18 @@ pnpm test:coverage   # with coverage reports
 
 ## Build & Tooling
 
-| Tool | Config | Purpose |
-|------|--------|---------|
-| **tsup** | Per-package (in `scripts.build`) | Builds dual ESM/CJS output + `.d.ts` declarations into `dist/` |
-| **Turborepo** | `turbo.json` | Orchestrates builds in dependency order, caches outputs |
-| **Biome** | `biome.json` | Linting + formatting (replaces Prettier + ESLint) |
-| **Vitest** | Per-package `vitest.config.ts` | Test runner, coverage (v8 provider) |
-| **Changesets** | `.changeset/config.json` | Versioning + changelog generation; `changesets/action@v1` in CI |
+| Tool           | Config                           | Purpose                                                         |
+| -------------- | -------------------------------- | --------------------------------------------------------------- |
+| **tsup**       | Per-package (in `scripts.build`) | Builds dual ESM/CJS output + `.d.ts` declarations into `dist/`  |
+| **Turborepo**  | `turbo.json`                     | Orchestrates builds in dependency order, caches outputs         |
+| **Biome**      | `biome.json`                     | Linting + formatting (replaces Prettier + ESLint)               |
+| **Vitest**     | Per-package `vitest.config.ts`   | Test runner, coverage (v8 provider)                             |
+| **Changesets** | `.changeset/config.json`         | Versioning + changelog generation; `changesets/action@v2` in CI |
 
 ### Build Output
 
 Each package produces:
+
 ```
 dist/
 ├── index.js        (ESM)

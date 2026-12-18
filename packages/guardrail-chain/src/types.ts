@@ -176,4 +176,5 @@ export interface ExecutionOptions {
   userId?: string;
   sessionId?: string;
   correlationId?: string;
+  metadata?: Record<string, unknown>;
 }

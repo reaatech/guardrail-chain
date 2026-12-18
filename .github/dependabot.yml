@@ -9,11 +9,12 @@ updates:
       timezone: America/Chicago
     versioning-strategy: increase-if-necessary
     groups:
-      major:
+      workspace:
+        patterns:
+          - "*"
         update-types:
           - major
-      patches:
-        update-types:
+          - minor
           - patch
     commit-message:
       prefix: chore

@@ -26,8 +26,9 @@ describe('ContentModeration', () => {
     });
     const result = await guardrail.execute('Click here to win', context);
     expect(result.passed).toBe(true);
-    expect(result.metadata?.violations).toHaveLength(1);
-    expect((result.metadata?.violations as Array<{ ruleId: string }>)[0].ruleId).toBe('suspicious');
+    const violations = result.metadata?.violations as Array<{ ruleId: string }> | undefined;
+    expect(violations).toHaveLength(1);
+    expect(violations?.[0]?.ruleId).toBe('suspicious');
   });
 
   it('should handle empty input', async () => {

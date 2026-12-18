@@ -16,7 +16,7 @@ import type { BudgetConfig, ErrorHandlingConfig, Guardrail, ObservabilityConfig 
 export class ChainBuilder {
   private guardrails: Guardrail[] = [];
   private budget: BudgetConfig = { maxLatencyMs: 1000, maxTokens: 4000 };
-  private skipSlowGuardrails = true;
+  private skipSlowGuardrails?: boolean;
   private errorHandling?: ErrorHandlingConfig;
   private observability?: ObservabilityConfig;
 
@@ -56,7 +56,8 @@ export class ChainBuilder {
     const chain = new GuardrailChain({
       budget: {
         ...this.budget,
-        skipSlowGuardrailsUnderPressure: this.skipSlowGuardrails,
+        skipSlowGuardrailsUnderPressure:
+          this.skipSlowGuardrails ?? this.budget.skipSlowGuardrailsUnderPressure ?? true,
       },
       errorHandling: this.errorHandling,
       observability: this.observability,

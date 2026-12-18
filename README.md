@@ -78,20 +78,20 @@ console.log(blocked.failedGuardrail); // "prompt-injection"
 
 ## Packages
 
-| Package | Description |
-|---------|-------------|
-| [`@reaatech/guardrail-chain`](./packages/guardrail-chain) | Core framework — types, `GuardrailChain` orchestrator, `ChainBuilder`, `BudgetManager`, circuit breaker, LRU cache, retry logic, and error classes. |
-| [`@reaatech/guardrail-chain-guardrails`](./packages/guardrails) | Built-in guardrail implementations — 8 input guardrails (PII, injection, topic, cost, rate, language, moderation, memory), 4 output guardrails (PII scan, hallucination, toxicity, sentiment), and a `CachedGuardrail` wrapper. |
-| [`@reaatech/guardrail-chain-observability`](./packages/observability) | Pluggable observability — `Logger`, `MetricsCollector`, `Tracer`/`Span` interfaces with module-level singletons and no-op defaults. |
-| [`@reaatech/guardrail-chain-config`](./packages/config) | Configuration system — load from JSON, YAML, or environment variables with Zod validation and deep merging. |
+| Package                                                               | Description                                                                                                                                                                                                                     |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@reaatech/guardrail-chain`](./packages/guardrail-chain)             | Core framework — types, `GuardrailChain` orchestrator, `ChainBuilder`, `BudgetManager`, circuit breaker, LRU cache, retry logic, and error classes.                                                                             |
+| [`@reaatech/guardrail-chain-guardrails`](./packages/guardrails)       | Built-in guardrail implementations — 8 input guardrails (PII, injection, topic, cost, rate, language, moderation, memory), 4 output guardrails (PII scan, hallucination, toxicity, sentiment), and a `CachedGuardrail` wrapper. |
+| [`@reaatech/guardrail-chain-observability`](./packages/observability) | Pluggable observability — `Logger`, `MetricsCollector`, `Tracer`/`Span` interfaces with module-level singletons and no-op defaults.                                                                                             |
+| [`@reaatech/guardrail-chain-config`](./packages/config)               | Configuration system — load from JSON, YAML, or environment variables with Zod validation and deep merging.                                                                                                                     |
 
 ## Documentation
 
-| Document | Purpose |
-|----------|---------|
+| Document                             | Purpose                                                     |
+| ------------------------------------ | ----------------------------------------------------------- |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | System design, core types, execution flow, extension points |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | Development setup, coding standards, PR process |
-| [AGENTS.md](./AGENTS.md) | Guidelines for AI agents working on this codebase |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Development setup, coding standards, PR process             |
+| [AGENTS.md](./AGENTS.md)             | Guidelines for AI agents working on this codebase           |
 
 Additional resources:
 

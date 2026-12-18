@@ -180,14 +180,14 @@ When encountering issues:
 
 ## Monorepo Tooling
 
-| Tool | Purpose | Command |
-|------|---------|---------|
-| Biome | Lint + format | `pnpm lint` / `pnpm format` |
-| Turbo | Build orchestration | `pnpm build` (orchestrates per-package builds) |
-| Changesets | Versioning | `pnpm changeset` → PR → `pnpm version-packages` |
-| tsup | Per-package build | Handled by `turbo run build` |
-| Vitest | Testing | `pnpm test` (orchestrates per-package tests) |
-| TypeScript | Type checking | `pnpm typecheck` (uses `tsconfig.typecheck.json`) |
+| Tool       | Purpose             | Command                                           |
+| ---------- | ------------------- | ------------------------------------------------- |
+| Biome      | Lint + format       | `pnpm lint` / `pnpm format`                       |
+| Turbo      | Build orchestration | `pnpm build` (orchestrates per-package builds)    |
+| Changesets | Versioning          | `pnpm changeset` → PR → `pnpm version-packages`   |
+| tsup       | Per-package build   | Handled by `turbo run build`                      |
+| Vitest     | Testing             | `pnpm test` (orchestrates per-package tests)      |
+| TypeScript | Type checking       | `pnpm typecheck` (uses `tsconfig.typecheck.json`) |
 
 ## GitHub Integration
 
