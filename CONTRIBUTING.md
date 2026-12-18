@@ -350,6 +350,27 @@ Describe the testing done and results
 - [ ] No new warnings or errors
 ```
 
+## GitHub Packages Mirroring
+
+After Changesets publishes new package versions to npm, the Release workflow automatically mirrors exactly those versions to GitHub Packages. The mirror uses the called workflow's `GITHUB_TOKEN` with job-scoped `packages: write` permission and an isolated npm configuration for `npm.pkg.github.com`. It never publishes to npm.
+
+To rehearse the mirror without publishing, run the **GitHub Packages** workflow manually with `dry_run` enabled. With an empty package list, it selects every current non-private package under `packages/`; examples and the private workspace root are excluded.
+
+```bash
+gh workflow run github-packages.yml --repo reaatech/guardrail-chain \
+  -f dry_run=true
+```
+
+To backfill or recover a partial mirror, disable `dry_run`. Optionally select current or historical releases with a JSON array:
+
+```bash
+gh workflow run github-packages.yml --repo reaatech/guardrail-chain \
+  -f packages='[{"name":"@reaatech/guardrail-chain","version":"0.1.1"}]' \
+  -f dry_run=false
+```
+
+Each selected version must exist on npm and have a matching remote `<package>@<version>` tag whose tagged manifest is public and has the requested name and version. The workflow checks out each release commit in a temporary worktree, runs frozen installation, tests, and the build, then publishes only to GitHub Packages and verifies the registry record. Existing mirror versions are skipped, so rerunning after a partial failure processes only missing versions. Dry runs perform the same verification and use `pnpm publish --dry-run` without publishing either registry.
+
 ## Community
 
 ### Communication
