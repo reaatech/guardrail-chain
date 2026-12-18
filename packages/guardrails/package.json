@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/guardrail-chain-guardrails",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Built-in guardrail implementations for the Guardrail Chain framework",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
