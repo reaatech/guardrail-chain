@@ -4,6 +4,7 @@
     "@changesets/changelog-github",
     { "repo": "reaatech/guardrail-chain" }
   ],
+  "format": false,
   "commit": false,
   "fixed": [],
   "linked": [],
