@@ -8,6 +8,11 @@ updates:
       time: "09:00"
       timezone: America/Chicago
     versioning-strategy: increase-if-necessary
+    # Package builds pin the TS6 compiler API required by tsup; the root uses TS7.
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       workspace:
         patterns:
